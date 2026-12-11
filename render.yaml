@@ -1,0 +1,22 @@
+# Render Blueprint: backend only (frontend goes to Vercel). Free web services sleep after ~15 min idle.
+services:
+  - type: web
+    name: warden-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - { key: ENV, value: prod }
+      - { key: DATABASE_URL, sync: false }          # Neon: pooled connection string, sslmode=require
+      - { key: REDIS_URL, sync: false }             # Upstash: rediss://default:<password>@<host>:6379
+      - { key: GROQ_API_KEY, sync: false }
+      - { key: LLM_MODE, value: live }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: CAPABILITY_SECRET, generateValue: true }
+      - { key: CORS_ORIGINS, sync: false }          # https://<your-app>.vercel.app
+      - { key: SQL_ROLE_PII, value: copilot_ro_pii }
+      - { key: SQL_ROLE_NOPII, value: copilot_ro_nopii }
+      - { key: SEED_ON_START, value: "true" }
+      - { key: SEED_PASSWORD, sync: false }         # required in prod; used for the 5 demo users

@@ -1,0 +1,34 @@
+# One command demo:  docker compose up --build   ->  http://localhost:3000
+# Runs WITHOUT any API key (LLM_MODE=demo). Put GROQ_API_KEY in .env and set LLM_MODE=live for the real agent.
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: copilot, POSTGRES_PASSWORD: copilot, POSTGRES_DB: copilot }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U copilot"], interval: 3s, timeout: 3s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+  api:
+    build: ./backend
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    environment:
+      ENV: dev
+      DATABASE_URL: postgresql://copilot:copilot@db:5432/copilot
+      REDIS_URL: redis://redis:6379/0
+      LLM_MODE: ${LLM_MODE:-demo}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LLM_MODEL_MAIN: ${LLM_MODEL_MAIN:-openai/gpt-oss-120b}
+      LLM_MODEL_FAST: ${LLM_MODEL_FAST:-openai/gpt-oss-20b}
+      CORS_ORIGINS: http://localhost:3000
+      SQL_ROLE_PII: copilot_ro_pii
+      SQL_ROLE_NOPII: copilot_ro_nopii
+      SEED_ON_START: "true"
+    ports: ["8000:8000"]
+  web:
+    build:
+      context: ./frontend
+      args: { NEXT_PUBLIC_API_URL: "http://localhost:8000", NEXT_PUBLIC_DEMO_ACCOUNTS: "true" }
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes:
+  pgdata:

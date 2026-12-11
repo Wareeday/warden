@@ -1,0 +1,14 @@
+# Direct dependencies. Exact versions that this project was tested with are in requirements.lock.txt
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.8
+pydantic-settings>=2.4
+psycopg[binary,pool]>=3.2
+langgraph>=1.0,<2
+langgraph-checkpoint-postgres>=3.0,<4
+mcp>=2.3,<3          # NOTE: MCP Python SDK v2 renamed FastMCP -> MCPServer (mcp.server.mcpserver)
+openai>=2.0,<4       # used only as an OpenAI-compatible HTTP client (Groq / OpenRouter / Cerebras ...)
+sqlglot>=30
+pyjwt>=2.9
+bcrypt>=4.2
+redis>=5.0
