@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     # --- MCP --------------------------------------------------------------
     mcp_transport: str = "stdio"  # stdio (spawned by API) | http (separate service)
     mcp_url: str = "http://127.0.0.1:8001/mcp"
-    mcp_max_rows: int = 50
+    mcp_max_rows: int = Field(default=50, ge=1)
 
     # --- agent budgets (free-tier friendly) -------------------------------
     max_hops: int = 4

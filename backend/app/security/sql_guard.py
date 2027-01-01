@@ -67,6 +67,8 @@ def _cte_names(tree: exp.Expression) -> set[str]:
 def validate_and_rewrite(
     sql: str, *, allowed_tables: frozenset[str] | set[str], pii_allowed: bool, max_rows: int = 50
 ) -> str:
+    if max_rows < 1:
+        raise ValueError("max_rows must be positive")
     if not isinstance(sql, str) or not sql.strip():
         raise SqlRejected("empty query")
     if len(sql) > MAX_SQL_CHARS or "\x00" in sql:
